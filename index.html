@@ -444,6 +444,34 @@ nav ul li a:hover:after {
     content: '📏';
 }
 
+.bulk-pack-select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 42px 12px 16px;
+    border: 1px solid rgba(93, 64, 55, 0.25);
+    border-radius: 12px;
+    background: #fffaf0;
+    color: var(--dark);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bulk-pack-select:hover {
+    border-color: var(--primary);
+}
+
+.bulk-pack-select:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.18);
+}
+
+.bulk-pack-select option {
+    color: var(--text);
+}
+
 .product-card p {
     color: #555;
     font-size: 1.05rem;
@@ -1479,10 +1507,43 @@ li a:hover {
                         </div>
                     </div>
 
+                    <!-- Bulk Packs -->
+                    <div class="product-card" data-product="bulk-pack">
+                        <div class="product-img" style="background-image: url('assets/bulkpack.png');"></div>
+                        <div class="product-content">
+                            <h4 class="product-title">Bulk Packs</h4>
+                            <!-- add 9 flavors 
+                                Strawberry 
+                                Butterscotch 
+                                Banana 
+                                Chikku
+                                Orange 
+                                Alphonso Mango 
+                                Blackcurrant 
+                                pista chio
+                                ADD THESE FLAVERS IN DROP DOWN-->   
+                            
+                            <p>Great for large gatherings and events.</p>
+                            <div class="product-volume">4L</div>
+                            <select name="fruits" id="fruit-select" class="bulk-pack-select"
+                                aria-label="Choose a 4L bulk pack flavor">
+                                <option value="" disabled selected>-- Bulk Pack --</option>
+                                <option value="strawberry">Strawberry</option>
+                                <option value="butterscotch">Butterscotch</option>
+                                <option value="banana">Banana</option>
+                                <option value="chikku">Chikku</option>
+                                <option value="orange">Orange</option>
+                                <option value="alphonso-mango">Alphonso Mango</option>
+                                <option value="blackcurrant">Blackcurrant</option>
+                                <option value="pista-chio">Pista Chio</option>
+                            </select>
+                        </div>
+                    </div>
 
                 </div>
             </div>
 
+            
 
         </div>
         </div>
@@ -1720,7 +1781,7 @@ const products = {
         name: 'Chocolate Junior Cone',
         price: '₹20',
         volume: '70ml',
-        image: 'assets/Chocolate_Junior_with_cap-removebg-preview.png',
+        image: 'assets/chocolate_Junior_with_cap-removebg-preview.png',
         description: 'Small cone, big chocolate happiness. Perfect for kids or a light treat.',
         ingredients: ['Chocolate Sauce', 'Milk Cream', 'Sugar Cone', 'Caramel'],
         category: 'Cones',
@@ -1871,6 +1932,24 @@ const products = {
         rating: '4.8',
         special: 'Best Value'
     },
+    'bulk-pack': {
+        name: 'Bulk Pack',
+        price: 'Contact for pricing',
+        volume: '4L',
+        image: 'assets/bulkpack.png',
+        description: 'A 4L ice cream pack for large gatherings and events. Choose from the available flavors.',
+        flavors: [
+            'Strawberry',
+            'Butterscotch',
+            'Banana',
+            'Chikku',
+            'Orange',
+            'Alphonso Mango',
+            'Blackcurrant',
+            'Pista Chio'
+        ],
+        category: 'Party Packs'
+    },
     'assorted-cones': {
         name: 'Assorted Cones Pack',
         price: '₹280',
@@ -1909,6 +1988,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Add click handlers to product cards
     productCards.forEach(card => {
         card.addEventListener('click', (e) => {
+            if (e.target instanceof Element && e.target.closest('select')) return;
+
             const productId = card.dataset.product;
             openProductModal(productId);
         });
@@ -2070,28 +2151,31 @@ function openProductModal(productId) {
     const product = products[productId];
     if (!product) return;
 
-    const stars = '★'.repeat(Math.floor(parseFloat(product.rating))) +
-        '☆'.repeat(5 - Math.floor(parseFloat(product.rating)));
+    const rating = Number.parseFloat(product.rating);
+    const stars = Number.isFinite(rating)
+        ? '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating))
+        : '';
 
     modalContent.innerHTML = `
                 <div class="modal-image" style="background-image: url('${product.image}')"></div>
                 <div class="modal-info">
                     <h2>${product.name}</h2>
                     <div class="price-tag">${product.price} <span class="volume">${product.volume}</span></div>
-                    <div class="rating">
+                    ${Number.isFinite(rating) ? `<div class="rating">
                         ${stars} <span>${product.rating}/5</span>
-                    </div>
-                    <div style="margin: 15px 0; padding: 10px 20px; background: linear-gradient(135deg, var(--light), #fff); border-radius: 10px; display: inline-block;">
+                    </div>` : ''}
+                    ${product.special ? `<div style="margin: 15px 0; padding: 10px 20px; background: linear-gradient(135deg, var(--light), #fff); border-radius: 10px; display: inline-block;">
                         <strong>${product.special}</strong>
-                    </div>
+                    </div>` : ''}
                     <p style="margin-bottom: 25px; font-size: 1.15rem; line-height: 1.8;">${product.description}</p>
                     
-                    <div class="ingredients">
+                    ${product.flavors ? `<div class="ingredients">
+                        <h4>Available Flavors</h4>
+                        <ul>${product.flavors.map(flavor => `<li>${flavor}</li>`).join('')}</ul>
+                    </div>` : product.ingredients ? `<div class="ingredients">
                         <h4>Ingredients</h4>
-                        <ul>
-                            ${product.ingredients.map(ing => `<li>${ing}</li>`).join('')}
-                        </ul>
-                    </div>
+                        <ul>${product.ingredients.map(ing => `<li>${ing}</li>`).join('')}</ul>
+                    </div>` : ''}
                     
                     <div style="margin: 30px 0; padding: 25px; background: #f8f8f8; border-radius: 15px; border-left: 4px solid var(--accent);">
                         <h4 style="margin-bottom: 15px;">Storage Instructions</h4>
